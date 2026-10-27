@@ -2,6 +2,7 @@ package com.bisco.hpc.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -43,6 +45,7 @@ import com.bisco.hpc.bluetooth.BluetoothController
 import com.bisco.hpc.ui.theme.AshStroke
 import com.bisco.hpc.ui.theme.Bone
 import com.bisco.hpc.ui.theme.ButtonShape
+import com.bisco.hpc.ui.theme.CarbonLift
 import com.bisco.hpc.ui.theme.CardShape
 import com.bisco.hpc.ui.theme.Chalk
 import com.bisco.hpc.ui.theme.GeistFontFamily
@@ -69,6 +72,7 @@ const val DEFAULT_ESP32_MAC = "24:6F:28:AA:BB:CC"
  * - Bone Surface Card displaying voice recognition text and parsed command byte
  * - SignalOrange error text
  * - Full-width Chalk button with listening pulse indicator
+ * - Bilingual STT Language Toggle (ID / EN)
  * - Strict adherence to DesignApp.md (0dp elevation, dark mode terminal aesthetic)
  */
 @Composable
@@ -100,6 +104,9 @@ fun MainScreen(
 
     val activeError = voiceErrorMessage ?: btErrorMessage
 
+    // Step 1: STT Language selection state (defaults to Indonesian)
+    var selectedLanguage by remember { mutableStateOf("id-ID") }
+
     Scaffold(
         containerColor = ObsidianCanvas,
         topBar = {
@@ -116,63 +123,125 @@ fun MainScreen(
             )
         },
         bottomBar = {
-            // Step 5: Voice Trigger Button at bottom of screen
+            // Step 2 & 5: Voice Trigger Button & Bilingual Language Selector in Column
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = 24.dp, vertical = 24.dp)
             ) {
-                Button(
-                    onClick = {
-                        if (isListening) {
-                            voiceController?.stopListening()
-                        } else {
-                            voiceController?.startListening()
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    shape = ButtonShape, // 3.dp corner radius
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Chalk,
-                        contentColor = ObsidianCanvas
-                    ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 0.dp,
-                        pressedElevation = 0.dp,
-                        focusedElevation = 0.dp,
-                        hoveredElevation = 0.dp
-                    )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.Start
                 ) {
+                    // Segmented Language Toggle (ID / EN)
                     Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        modifier = Modifier
+                            .border(width = 1.dp, color = AshStroke, shape = ButtonShape)
+                            .background(color = Color.Transparent, shape = ButtonShape)
                     ) {
-                        if (isListening) {
-                            // SignalOrange pulse circle inside button during listening
-                            Canvas(modifier = Modifier.size(8.dp)) {
-                                drawCircle(color = SignalOrange)
+                        // ID Button
+                        val isIdActive = selectedLanguage == "id-ID"
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = if (isIdActive) CarbonLift else Color.Transparent,
+                                    shape = ButtonShape
+                                )
+                                .clickable { selectedLanguage = "id-ID" }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "ID",
+                                fontFamily = GeistMonoFontFamily,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 12.sp,
+                                lineHeight = 12.sp,
+                                letterSpacing = (-0.24).sp,
+                                color = if (isIdActive) Bone else WarmGranite
+                            )
+                        }
+
+                        // EN Button
+                        val isEnActive = selectedLanguage == "en-US"
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = if (isEnActive) CarbonLift else Color.Transparent,
+                                    shape = ButtonShape
+                                )
+                                .clickable { selectedLanguage = "en-US" }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "EN",
+                                fontFamily = GeistMonoFontFamily,
+                                fontWeight = FontWeight.Normal,
+                                fontSize = 12.sp,
+                                lineHeight = 12.sp,
+                                letterSpacing = (-0.24).sp,
+                                color = if (isEnActive) Bone else WarmGranite
+                            )
+                        }
+                    }
+
+                    // Spacer between toggle and button
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Main Voice Trigger Button
+                    Button(
+                        onClick = {
+                            if (isListening) {
+                                voiceController?.stopListening()
+                            } else {
+                                voiceController?.startListening(selectedLanguage)
                             }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "LISTENING...",
-                                fontFamily = GeistMonoFontFamily,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = ObsidianCanvas
-                            )
-                        } else {
-                            Text(
-                                text = "HOLD TO SPEAK",
-                                fontFamily = GeistMonoFontFamily,
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = ObsidianCanvas
-                            )
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = ButtonShape, // 3.dp corner radius
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Chalk,
+                            contentColor = ObsidianCanvas
+                        ),
+                        elevation = ButtonDefaults.buttonElevation(
+                            defaultElevation = 0.dp,
+                            pressedElevation = 0.dp,
+                            focusedElevation = 0.dp,
+                            hoveredElevation = 0.dp
+                        )
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            if (isListening) {
+                                // SignalOrange pulse circle inside button during listening
+                                Canvas(modifier = Modifier.size(8.dp)) {
+                                    drawCircle(color = SignalOrange)
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "LISTENING...",
+                                    fontFamily = GeistMonoFontFamily,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    color = ObsidianCanvas
+                                )
+                            } else {
+                                Text(
+                                    text = "HOLD TO SPEAK",
+                                    fontFamily = GeistMonoFontFamily,
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontWeight = FontWeight.Normal,
+                                    color = ObsidianCanvas
+                                )
+                            }
                         }
                     }
                 }

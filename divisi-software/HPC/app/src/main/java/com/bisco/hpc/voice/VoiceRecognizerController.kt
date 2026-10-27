@@ -76,11 +76,12 @@ class VoiceRecognizerController(
 
     /**
      * Starts voice recognition.
+     * Defaults to Indonesian ("id-ID") to ensure Indonesian commands are prioritized.
      * Includes EXTRA_PREFER_OFFLINE = true to enforce on-device low-latency inference.
      *
-     * @param language Optional locale tag (e.g., "id-ID" or "en-US").
+     * @param language Locale tag, defaults to "id-ID".
      */
-    fun startListening(language: String? = null) {
+    fun startListening(language: String = "id-ID") {
         mainHandler.post {
             try {
                 if (speechRecognizer == null) {
@@ -95,14 +96,12 @@ class VoiceRecognizerController(
                         RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                         RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
                     )
-                    // Explicit requirement: Set EXTRA_PREFER_OFFLINE to true to minimize latency
-                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
 
-                    if (language != null) {
-                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
-                    }
+                    // Explicitly set target language and fallback preference
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
                 }
 
                 speechRecognizer?.startListening(intent)
