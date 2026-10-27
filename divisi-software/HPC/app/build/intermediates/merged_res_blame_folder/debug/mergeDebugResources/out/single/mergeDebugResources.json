@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.bisco.hpc.app-debug-46:/font_geist_mono.ttf.flat",
+        "source": "com.bisco.hpc.app-main-48:/font/geist_mono.ttf"
+    },
+    {
+        "merged": "com.bisco.hpc.app-debug-46:/font_geist.ttf.flat",
+        "source": "com.bisco.hpc.app-main-48:/font/geist.ttf"
+    }
+]

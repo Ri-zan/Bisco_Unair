@@ -1,0 +1,6 @@
+R_DEF: Internal format may change without notice
+local
+font geist
+font geist_mono
+string app_name
+style Theme.HPC
