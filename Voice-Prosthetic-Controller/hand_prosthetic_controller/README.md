@@ -1,6 +1,6 @@
 # hand_prosthetic_controller
 
-A new Flutter project.
+A Flutter project.
 
 ## Getting Started
 
