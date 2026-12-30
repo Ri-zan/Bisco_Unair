@@ -10,7 +10,7 @@ Repositori ini menghimpun seluruh kode sumber perangkat lunak (*mobile app*) mau
 
 ```text
 Bisco_Unair/
-├── bisvara/                        # Aplikasi mobile (Flutter) sebagai control & mode selector prostetik
+├── APLIKASI BISVARA by ilham/      # Aplikasi mobile (Flutter) sebagai control & mode selector prostetik
 └── source_code/                    # Firmware mikrokontroler sistem prostetik bilateral
     ├── esp_master_kiri/            # Kode utama ESP Master untuk pengendalian sisi kiri
     ├── esp_master_kanan/           # Kode utama ESP Master untuk pengendalian sisi kanan
